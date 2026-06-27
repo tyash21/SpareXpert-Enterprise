@@ -1,0 +1,76 @@
+export const SCHEMA_STATEMENTS: string[] = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    employee_id TEXT NOT NULL UNIQUE,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL CHECK(role IN ('admin', 'electrician')),
+    department TEXT NOT NULL DEFAULT 'Electrical & Instrumentation',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    token TEXT NOT NULL UNIQUE,
+    remember_me INTEGER NOT NULL DEFAULT 0,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  )`,
+  `CREATE TABLE IF NOT EXISTS spares (
+    id TEXT PRIMARY KEY,
+    sap_code TEXT NOT NULL UNIQUE,
+    material_description TEXT NOT NULL,
+    simple_description TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL,
+    location TEXT NOT NULL DEFAULT '',
+    application TEXT NOT NULL DEFAULT '',
+    unit TEXT NOT NULL DEFAULT 'EA',
+    quantity_on_hand INTEGER NOT NULL DEFAULT 0,
+    minimum_stock INTEGER NOT NULL DEFAULT 0,
+    maximum_stock INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS consumption_history (
+    id TEXT PRIMARY KEY,
+    spare_id TEXT NOT NULL,
+    sap_code TEXT NOT NULL,
+    material_description TEXT NOT NULL,
+    quantity_issued INTEGER NOT NULL,
+    quantity_remaining INTEGER NOT NULL,
+    issued_to TEXT NOT NULL,
+    department TEXT NOT NULL,
+    purpose TEXT NOT NULL,
+    issued_by TEXT NOT NULL,
+    issued_by_id TEXT NOT NULL,
+    issued_at TEXT NOT NULL,
+    FOREIGN KEY (spare_id) REFERENCES spares(id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS activity_log (
+    id TEXT PRIMARY KEY,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    description TEXT NOT NULL,
+    performed_by TEXT NOT NULL,
+    performed_by_id TEXT NOT NULL,
+    metadata TEXT NOT NULL DEFAULT '{}',
+    performed_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_spares_sap_code ON spares(sap_code)',
+  'CREATE INDEX IF NOT EXISTS idx_spares_category ON spares(category)',
+  'CREATE INDEX IF NOT EXISTS idx_consumption_spare_id ON consumption_history(spare_id)',
+  'CREATE INDEX IF NOT EXISTS idx_consumption_issued_at ON consumption_history(issued_at)',
+  'CREATE INDEX IF NOT EXISTS idx_activity_performed_at ON activity_log(performed_at)',
+  'CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token)',
+];
